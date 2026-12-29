@@ -1,11 +1,10 @@
 ---
-import Badge from "@/components/ui/badges/Badge.astro";
 import BentoCardBase from "@/components/ui/bento/BentoCardBase.astro";
 import BentoCardHero from "@/components/ui/bento/BentoCardHero.astro";
-import BentoCardTechStack from "@/components/ui/bento/BentoCardTechStack.astro";
 import BentoCardTimeline from "@/components/ui/bento/BentoCardTimeline.astro";
 import CTAButton from "@/components/ui/buttons/CTAButton.astro";
 import LazyLanyard from "@/components/ui/lanyard/LazyLanyard.astro";
+import TechOrbit from "@/components/ui/orbit/TechOrbit.astro";
 import Timeline from "@/components/ui/Timeline.astro";
 import BaseLayout from "@/layouts/base/BaseLayout.astro";
 
@@ -115,21 +114,11 @@ const careerTimeline = [
 				<Timeline entries={careerTimeline} />
 			</BentoCardTimeline>
 
-			<BentoCardTechStack
-				name="Tech Stack"
-				class="col-span-1 sm:col-span-1 lg:col-span-1 lg:row-span-2"
+			<BentoCardBase
+				class="col-span-1 sm:col-span-1 lg:col-span-1 lg:row-span-2 min-h-64 max-sm:aspect-5/4 max-sm:max-h-96 max-sm:w-full"
 			>
-				<div class="flex flex-wrap gap-2">
-					<Badge label="TypeScript" icon="typescript-logo" />
-					<Badge label="Vite" icon="vite-logo" />
-					<Badge label="PixiJS" icon="pixi-js-logo" />
-					<Badge label="GSAP" icon="gsap-logo" />
-					<Badge label="C#" icon="csharp-logo" />
-					<Badge label=".NET Core" icon="dotnet-core-logo" />
-					<Badge label="GitHub" icon="github-logo" />
-					<Badge label="Docker" icon="docker-logo" />
-				</div>
-			</BentoCardTechStack>
+				<TechOrbit />
+			</BentoCardBase>
 		</div>
 	</div>
 </BaseLayout>

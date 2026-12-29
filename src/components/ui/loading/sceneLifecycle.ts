@@ -72,7 +72,7 @@ export function connectLazyScene(element: HTMLElement): () => void {
 	return getLifecycle(element).connect();
 }
 
-function signalLazySceneReady(boundaryId: string): void {
+export function signalLazySceneReady(boundaryId: string): void {
 	const element = document.getElementById(boundaryId);
 	if (element) {
 		getLifecycle(element).ready();

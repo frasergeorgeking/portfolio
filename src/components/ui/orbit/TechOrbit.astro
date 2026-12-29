@@ -1,0 +1,186 @@
+---
+import Icon from "@/components/shared/Icon.astro";
+import LazyScene from "@/components/ui/loading/LazyScene.astro";
+import { techStack } from "@/data/techStack";
+
+const boundaryId = "tech-orbit";
+
+// Seconds per globe turn.
+const lap = 60;
+const rings = [
+	{
+		items: techStack.tools,
+		// Repeated so some icons are always in view.
+		copies: 2,
+		radius: 0.605,
+		duration: lap * 2,
+		direction: "normal",
+	},
+	{
+		items: techStack.development,
+		copies: 3,
+		radius: 0.75,
+		duration: lap * 3,
+		direction: "reverse",
+	},
+	{
+		items: techStack.infrastructure,
+		copies: 4,
+		radius: 0.895,
+		duration: lap * 4,
+		direction: "normal",
+	},
+].map((ring) => ({
+	...ring,
+	items: Array.from({ length: ring.copies }, () => ring.items)
+		.flat()
+		.map((item, index, { length }) => {
+			const angle = (index / length) * Math.PI * 2;
+			return {
+				...item,
+				left: 50 + Math.sin(angle) * 50,
+				top: 50 - Math.cos(angle) * 50,
+			};
+		}),
+}));
+const outerRadius = Math.max(...rings.map((ring) => ring.radius));
+---
+
+<!-- Outside the scene so it survives a load failure. -->
+<h3 class="sr-only">Tech Stack</h3>
+<ul class="sr-only">
+	{Object.values(techStack)
+		.flat()
+		.map((tech) => (
+			<li>{tech.label}</li>
+		))}
+</ul>
+<LazyScene id={boundaryId} label="Loading tech stack" class="w-full flex-1">
+	<div class="tech-orbit" data-tech-orbit data-boundary-id={boundaryId} aria-hidden="true">
+		<div class="stage" data-stage style={`--outer-radius: ${outerRadius};`}>
+			<canvas class="globe" data-globe data-lap={lap}></canvas>
+			{rings.map((ring) => (
+				<div
+					class="ring"
+					style={`--radius: ${ring.radius}; --duration: ${ring.duration}s; --direction: ${ring.direction};`}
+				>
+					{ring.items.map((item) => (
+						<div
+							class="satellite"
+							style={`left: ${item.left}%; top: ${item.top}%;`}
+						>
+							<Icon icon={item.icon} />
+						</div>
+					))}
+				</div>
+			))}
+		</div>
+	</div>
+</LazyScene>
+
+<script>
+	import { signalLazySceneError } from "@/components/ui/loading/sceneLifecycle";
+	import { setUpOrbit } from "./techOrbit";
+
+	const orbit = document.querySelector<HTMLElement>("[data-tech-orbit]");
+	const boundaryId = orbit?.dataset.boundaryId;
+	if (orbit && boundaryId) {
+		setUpOrbit(orbit, boundaryId).catch((error) =>
+			signalLazySceneError(boundaryId, error),
+		);
+	}
+</script>
+
+<style>
+	.tech-orbit {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		container-type: size;
+	}
+
+	/* Sized so the outer icons sit just inside the top edge. */
+	.stage {
+		--centre-x: 78%;
+		--centre-y: 90cqh;
+		--gap: 0.375rem;
+		--min-icon: 1.75rem;
+		--icon-ratio: 0.09;
+		/* The globe's diameter. */
+		--unit: min(
+			(var(--centre-y) - var(--gap)) /
+				(var(--outer-radius) + var(--icon-ratio) / 2),
+			(var(--centre-y) - var(--gap) - var(--min-icon) / 2) /
+				var(--outer-radius)
+		);
+		--icon: max(var(--unit) * var(--icon-ratio), var(--min-icon));
+		position: relative;
+		height: 100%;
+	}
+
+	@media (width < 40rem) {
+		.stage {
+			--centre-x: 50%;
+			--centre-y: 107cqh;
+		}
+	}
+
+	.globe,
+	.ring {
+		position: absolute;
+		top: var(--centre-y);
+		left: var(--centre-x);
+		aspect-ratio: 1;
+		translate: -50% -50%;
+	}
+
+	.globe {
+		width: calc(var(--unit) * 1.25);
+		rotate: -25deg;
+	}
+
+	/* Safari doesn't draw icons that start outside the card if each has its own
+	   path, so the rings carry them. */
+	.ring {
+		width: calc(var(--radius) * var(--unit) * 2);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 50%;
+	}
+
+	.ring,
+	.satellite {
+		animation: orbit var(--duration) linear infinite var(--direction);
+	}
+
+	.satellite {
+		--turn: -360deg;
+		--size: 65%;
+		position: absolute;
+		display: grid;
+		place-items: center;
+		width: var(--icon);
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 50%;
+		background: black;
+		color: var(--color-neutral-300);
+	}
+
+	/* Icons turn against their ring to stay upright. */
+	@keyframes orbit {
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(var(--turn, 360deg));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ring,
+		.satellite {
+			animation-play-state: paused;
+		}
+	}
+</style>
