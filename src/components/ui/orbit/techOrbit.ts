@@ -1,12 +1,14 @@
 import { signalLazySceneReady } from "@/components/ui/loading/sceneLifecycle";
 import { loadOrbitGlobe } from "./orbitGlobe";
 import { createOrbitSpin } from "./orbitSpin";
+import { createOrbitTooltip } from "./orbitTooltip";
 
 /** Brings the orbit to life. Rejects if the globe can't load. */
 export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 	const stage = root.querySelector<HTMLElement>("[data-stage]");
 	const canvas = root.querySelector<HTMLCanvasElement>("[data-globe]");
-	if (!stage || !canvas) {
+	const label = root.querySelector<HTMLElement>("[data-tooltip]");
+	if (!stage || !canvas || !label) {
 		throw new Error("The tech stack orbit is missing required elements.");
 	}
 
@@ -16,7 +18,20 @@ export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 	await waitUntilNearby(root);
 	const drawGlobe = await loadOrbitGlobe(canvas, spin.angle);
 
-	animateWhileVisible(root, drawGlobe);
+	const tooltip = createOrbitTooltip(root, label, {
+		onShow: spin.slow,
+		onHide: spin.resume,
+	});
+
+	animateWhileVisible(root, {
+		onFrame: (_now, elapsedMs) => {
+			tooltip.update();
+			spin.update(elapsedMs);
+			drawGlobe();
+			tooltip.place();
+		},
+		onStop: spin.settle,
+	});
 
 	signalLazySceneReady(boundaryId);
 }
@@ -35,22 +50,36 @@ function waitUntilNearby(element: HTMLElement) {
 	});
 }
 
-function animateWhileVisible(element: HTMLElement, onFrame: () => void) {
+interface FrameHandlers {
+	onFrame: (now: number, elapsedMs: number) => void;
+	onStop: () => void;
+}
+
+function animateWhileVisible(
+	element: HTMLElement,
+	{ onFrame, onStop }: FrameHandlers,
+) {
 	let frame: number | undefined;
+	let previous = 0;
 	let isIntersecting = false;
 
 	const tick = () => {
-		onFrame();
+		const now = performance.now();
+		const elapsedMs = Math.min(now - previous, 50);
+		previous = now;
+		onFrame(now, elapsedMs);
 		frame = requestAnimationFrame(tick);
 	};
 
 	const update = () => {
 		const isVisible = isIntersecting && document.visibilityState === "visible";
 		if (isVisible && frame === undefined) {
+			previous = performance.now();
 			frame = requestAnimationFrame(tick);
 		} else if (!isVisible && frame !== undefined) {
 			cancelAnimationFrame(frame);
 			frame = undefined;
+			onStop();
 		}
 	};
 
