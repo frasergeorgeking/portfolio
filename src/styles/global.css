@@ -101,6 +101,11 @@ body {
 	overflow-x: hidden;
 }
 
+/* Stops the page shifting when the scrollbar appears during load. */
+html {
+	scrollbar-gutter: stable;
+}
+
 body {
 	background-color: hsl(var(--background));
 	color: var(--gray-200);
