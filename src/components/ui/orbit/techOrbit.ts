@@ -1,8 +1,10 @@
 import { signalLazySceneReady } from "@/components/ui/loading/sceneLifecycle";
+import { createGlobeCharge } from "./globeCharge";
 import { setUpDragging } from "./orbitDrag";
 import { loadOrbitGlobe } from "./orbitGlobe";
 import { createOrbitSpin } from "./orbitSpin";
 import { createOrbitTooltip } from "./orbitTooltip";
+import { createRingMotion } from "./ringMotion";
 
 /** Brings the orbit to life. Rejects if the globe can't load. */
 export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
@@ -21,21 +23,43 @@ export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 	await waitUntilNearby(root);
 	const drawGlobe = await loadOrbitGlobe(canvas, spin.angle);
 
+	const charge = createGlobeCharge(canvas, reducedMotion);
+	const rings = createRingMotion([
+		...root.querySelectorAll<HTMLElement>("[data-ring]"),
+	]);
 	const tooltip = createOrbitTooltip(root, label, {
 		onShow: spin.slow,
 		onHide: spin.resume,
 	});
 
+	const release = (isSwipe: boolean) => {
+		const push = charge.release(isSwipe);
+		if (push) rings.push(push);
+	};
+
 	setUpDragging(handle, {
-		onStart: spin.startDrag,
+		onPress: charge.press,
+		onTap: () => release(false),
+		onCancel: charge.cancel,
+		onStart: () => {
+			charge.lock();
+			spin.startDrag();
+		},
 		onRotate: spin.drag,
-		onEnd: spin.endDrag,
+		onEnd: (isReleased) => {
+			if (isReleased) release(true);
+			else charge.cancel();
+			spin.endDrag(isReleased);
+		},
 	});
 
 	animateWhileVisible(root, {
-		onFrame: (_now, elapsedMs) => {
-			tooltip.update(spin.canCatch());
-			spin.update(elapsedMs);
+		onFrame: (now, elapsedMs) => {
+			tooltip.update(spin.canCatch() && !charge.isHeld());
+			spin.update(elapsedMs, charge.isHeld());
+			const shake = charge.update(now, elapsedMs);
+			if (shake) rings.shake(shake);
+			rings.update(now, elapsedMs, charge.strain(now));
 			drawGlobe();
 			tooltip.place();
 		},

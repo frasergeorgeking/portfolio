@@ -18,3 +18,9 @@ export function easeTowards(
 	const next = mix(target, current, Math.exp(-elapsedMs / easingMs));
 	return Math.abs(next - target) < snapWithin ? target : next;
 }
+
+/** Shakes each axis at its own speed, which hides the loop. */
+export const wobble = (angle: number) => ({
+	x: Math.sin(angle),
+	y: Math.sin(angle * 1.31 + 1),
+});

@@ -42,6 +42,7 @@ export function createOrbitSpin(
 
 	let rate = 1;
 	let targetRate = 1;
+	let goal = 1;
 	let isGliding = false;
 	let isDragging = false;
 	let dragTime = 0;
@@ -136,36 +137,38 @@ export function createOrbitSpin(
 			}
 		},
 
-		update(elapsedMs: number) {
+		update(elapsedMs: number, isHeld: boolean) {
 			if (isDragging) {
 				followPointer(elapsedMs);
 				return;
 			}
-			if (rate === targetRate) return;
+			if (isHeld) isGliding = false;
+			goal = isHeld ? SPIN_CONFIG.restingRate : targetRate;
+			if (rate === goal) return;
 			setRate(
 				isGliding
 					? easeTowards(
 							rate,
-							targetRate,
+							goal,
 							elapsedMs,
 							1000 / SPIN_CONFIG.damping,
 							radiansPerSecondToRate(SPIN_CONFIG.settleThreshold),
 						)
 					: easeTowards(
 							rate,
-							targetRate,
+							goal,
 							elapsedMs,
 							HOVER_CONFIG.easingMs,
 							HOVER_CONFIG.settleThreshold,
 						),
 			);
-			if (rate === targetRate) isGliding = false;
+			if (rate === goal) isGliding = false;
 		},
 
 		/** For when updates stop, as the animations keep running without them. */
 		settle() {
 			isGliding = false;
-			setRate(isDragging ? SPIN_CONFIG.restingRate : targetRate);
+			setRate(isDragging ? SPIN_CONFIG.restingRate : goal);
 		},
 	};
 }
