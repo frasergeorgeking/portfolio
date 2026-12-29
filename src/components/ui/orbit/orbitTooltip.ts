@@ -27,8 +27,8 @@ export function createOrbitTooltip(
 	}
 
 	return {
-		update() {
-			const next = hovered;
+		update(canShow: boolean) {
+			const next = canShow ? hovered : null;
 			if (next === active) return;
 			active?.classList.remove("is-active");
 			next?.classList.add("is-active");

@@ -59,6 +59,7 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 	<div class="tech-orbit" data-tech-orbit data-boundary-id={boundaryId} aria-hidden="true">
 		<div class="stage" data-stage style={`--outer-radius: ${outerRadius};`}>
 			<canvas class="globe" data-globe data-lap={lap}></canvas>
+			<div class="globe-handle" data-globe-handle></div>
 			{rings.map((ring) => (
 				<div
 					class="ring"
@@ -103,6 +104,8 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
+		-webkit-user-select: none;
+		user-select: none;
 		container-type: size;
 	}
 
@@ -133,6 +136,7 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 	}
 
 	.globe,
+	.globe-handle,
 	.ring {
 		position: absolute;
 		top: var(--centre-y);
@@ -150,6 +154,18 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 	.globe {
 		width: calc(var(--unit) * 1.25);
 		rotate: -25deg;
+	}
+
+	/* The globe fills 80% of its canvas. */
+	.globe-handle {
+		width: var(--unit);
+		border-radius: 50%;
+		cursor: grab;
+		touch-action: pan-y;
+	}
+
+	.globe-handle.is-grabbed {
+		cursor: grabbing;
 	}
 
 	/* Safari doesn't draw icons that start outside the card if each has its own
