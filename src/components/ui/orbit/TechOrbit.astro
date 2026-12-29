@@ -57,6 +57,9 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 </ul>
 <LazyScene id={boundaryId} label="Loading tech stack" class="w-full flex-1">
 	<div class="tech-orbit" data-tech-orbit data-boundary-id={boundaryId} aria-hidden="true">
+		<canvas
+			class="pointer-events-none absolute inset-0 h-full w-full"
+			data-effects></canvas>
 		<div class="stage" data-stage style={`--outer-radius: ${outerRadius};`}>
 			<canvas class="globe" data-globe data-lap={lap}></canvas>
 			<div class="globe-handle" data-globe-handle></div>
