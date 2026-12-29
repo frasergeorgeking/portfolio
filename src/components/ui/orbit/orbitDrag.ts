@@ -1,9 +1,15 @@
 const DRAG_CONFIG = {
 	intentThreshold: 6,
+	// Fingers wander during a long hold, so it takes more to start a drag.
+	heldIntentThreshold: 14,
+	heldAfterMs: 250,
 	horizontalIntentRatio: 1.15,
 } as const;
 
 interface DragHandlers {
+	onPress: () => void;
+	onTap: () => void;
+	onCancel: () => void;
 	onStart: () => void;
 	onRotate: (radians: number) => void;
 	onEnd: (isReleased: boolean) => void;
@@ -12,20 +18,25 @@ interface DragHandlers {
 /** Sideways dragging only, so a vertical swipe still scrolls the page. */
 export function setUpDragging(
 	handle: HTMLElement,
-	{ onStart, onRotate, onEnd }: DragHandlers,
+	{ onPress, onTap, onCancel, onStart, onRotate, onEnd }: DragHandlers,
 ) {
 	let pointerId: number | null = null;
 	let intent: "pending" | "horizontal" | "vertical" = "pending";
 	let startX = 0;
 	let startY = 0;
 	let previousX = 0;
+	let pressedAt = 0;
 
 	const detectIntent = (event: PointerEvent): typeof intent => {
 		const x = Math.abs(event.clientX - startX);
 		// Dragging a mouse never scrolls the page.
 		const y =
 			event.pointerType === "mouse" ? 0 : Math.abs(event.clientY - startY);
-		if (Math.max(x, y) < DRAG_CONFIG.intentThreshold) return "pending";
+		const isHeld = performance.now() - pressedAt > DRAG_CONFIG.heldAfterMs;
+		const threshold = isHeld
+			? DRAG_CONFIG.heldIntentThreshold
+			: DRAG_CONFIG.intentThreshold;
+		if (Math.max(x, y) < threshold) return "pending";
 		return x < y * DRAG_CONFIG.horizontalIntentRatio
 			? "vertical"
 			: "horizontal";
@@ -33,9 +44,13 @@ export function setUpDragging(
 
 	const finish = (isReleased: boolean) => {
 		pointerId = null;
-		if (intent !== "horizontal") return;
-		handle.classList.remove("is-grabbed");
-		onEnd(isReleased);
+		if (intent === "pending") {
+			if (isReleased) onTap();
+			else onCancel();
+		} else if (intent === "horizontal") {
+			handle.classList.remove("is-grabbed");
+			onEnd(isReleased);
+		}
 	};
 
 	const release = (event: PointerEvent) => {
@@ -51,6 +66,13 @@ export function setUpDragging(
 		intent = "pending";
 		startX = event.clientX;
 		startY = event.clientY;
+		pressedAt = performance.now();
+		onPress();
+	});
+
+	// A long press on a touchscreen would otherwise open a menu.
+	handle.addEventListener("contextmenu", (event) => {
+		if (pointerId !== null) event.preventDefault();
 	});
 
 	// On the window, as a quick flick can leave the globe before it is captured.
@@ -63,6 +85,7 @@ export function setUpDragging(
 			previousX = event.clientX;
 		} else if (intent === "pending") {
 			intent = detectIntent(event);
+			if (intent === "vertical") onCancel();
 			if (intent !== "horizontal") return;
 			previousX = event.clientX;
 			handle.setPointerCapture(event.pointerId);

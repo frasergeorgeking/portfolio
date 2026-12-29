@@ -63,6 +63,7 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 			{rings.map((ring) => (
 				<div
 					class="ring"
+					data-ring
 					style={`--radius: ${ring.radius}; --duration: ${ring.duration}s; --direction: ${ring.direction};`}
 				>
 					{ring.items.map((item) => (
@@ -153,7 +154,14 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 
 	.globe {
 		width: calc(var(--unit) * 1.25);
-		rotate: -25deg;
+		/* Set by the script. */
+		--squeeze: 1;
+		--jiggle-x: 0%;
+		--jiggle-y: 0%;
+		--jiggle-turn: 0deg;
+		scale: var(--squeeze);
+		translate: calc(-50% + var(--jiggle-x)) calc(-50% + var(--jiggle-y));
+		rotate: calc(-25deg + var(--jiggle-turn));
 	}
 
 	/* The globe fills 80% of its canvas. */
@@ -162,6 +170,7 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 		border-radius: 50%;
 		cursor: grab;
 		touch-action: pan-y;
+		-webkit-touch-callout: none;
 	}
 
 	.globe-handle.is-grabbed {
@@ -171,7 +180,15 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 	/* Safari doesn't draw icons that start outside the card if each has its own
 	   path, so the rings carry them. */
 	.ring {
+		/* Set by the script. */
+		--drift: 1;
+		--shake-x: 0;
+		--shake-y: 0;
+		--rattle: 0deg;
+		translate: calc(-50% + var(--shake-x) * var(--unit))
+			calc(-50% + var(--shake-y) * var(--unit));
 		width: calc(var(--radius) * var(--unit) * 2);
+		scale: var(--drift);
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 50%;
 	}
@@ -197,6 +214,9 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 		width: calc(var(--icon) * var(--grow, 1));
 		aspect-ratio: 1;
 		translate: -50% -50%;
+		/* Cancels out the ring's scale. */
+		scale: calc(1 / var(--drift));
+		rotate: var(--rattle);
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 50%;
 		background: black;
@@ -205,6 +225,10 @@ const outerRadius = Math.max(...rings.map((ring) => ring.radius));
 		transition:
 			--grow 200ms ease,
 			border-color 200ms ease;
+	}
+
+	.satellite:nth-child(even) {
+		rotate: calc(var(--rattle) * -1);
 	}
 
 	.satellite.is-active {
