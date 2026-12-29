@@ -32,6 +32,8 @@ export interface Push {
 	at: number;
 	charge: number;
 	force: number;
+	/** The force from 0 to 1. */
+	strength: number;
 }
 
 export interface Shake {
@@ -137,6 +139,7 @@ export function createGlobeCharge(
 				at: now + PULSE_CONFIG.pushDelayMs * mix(1, 0.3, charge),
 				charge,
 				force,
+				strength: force / CHARGE_CONFIG.maxForce,
 			};
 		},
 

@@ -1,6 +1,7 @@
 import { signalLazySceneReady } from "@/components/ui/loading/sceneLifecycle";
 import { createGlobeCharge } from "./globeCharge";
 import { setUpDragging } from "./orbitDrag";
+import { createOrbitEffects } from "./orbitEffects";
 import { loadOrbitGlobe } from "./orbitGlobe";
 import { createOrbitSpin } from "./orbitSpin";
 import { createOrbitTooltip } from "./orbitTooltip";
@@ -11,8 +12,9 @@ export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 	const stage = root.querySelector<HTMLElement>("[data-stage]");
 	const canvas = root.querySelector<HTMLCanvasElement>("[data-globe]");
 	const handle = root.querySelector<HTMLElement>("[data-globe-handle]");
+	const effectsCanvas = root.querySelector<HTMLCanvasElement>("[data-effects]");
 	const label = root.querySelector<HTMLElement>("[data-tooltip]");
-	if (!stage || !canvas || !handle || !label) {
+	if (!stage || !canvas || !handle || !effectsCanvas || !label) {
 		throw new Error("The tech stack orbit is missing required elements.");
 	}
 
@@ -27,6 +29,7 @@ export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 	const rings = createRingMotion([
 		...root.querySelectorAll<HTMLElement>("[data-ring]"),
 	]);
+	const effects = createOrbitEffects(effectsCanvas, handle);
 	const tooltip = createOrbitTooltip(root, label, {
 		onShow: spin.slow,
 		onHide: spin.resume,
@@ -34,7 +37,9 @@ export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 
 	const release = (isSwipe: boolean) => {
 		const push = charge.release(isSwipe);
-		if (push) rings.push(push);
+		if (!push) return;
+		rings.push(push);
+		effects.blast(push.strength, push.at);
 	};
 
 	setUpDragging(handle, {
@@ -60,6 +65,7 @@ export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 			const shake = charge.update(now, elapsedMs);
 			if (shake) rings.shake(shake);
 			rings.update(now, elapsedMs, charge.strain(now));
+			effects.update(now, elapsedMs, charge.level(now));
 			drawGlobe();
 			tooltip.place();
 		},
