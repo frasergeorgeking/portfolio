@@ -1,4 +1,5 @@
 import { signalLazySceneReady } from "@/components/ui/loading/sceneLifecycle";
+import { setUpDragging } from "./orbitDrag";
 import { loadOrbitGlobe } from "./orbitGlobe";
 import { createOrbitSpin } from "./orbitSpin";
 import { createOrbitTooltip } from "./orbitTooltip";
@@ -7,13 +8,15 @@ import { createOrbitTooltip } from "./orbitTooltip";
 export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 	const stage = root.querySelector<HTMLElement>("[data-stage]");
 	const canvas = root.querySelector<HTMLCanvasElement>("[data-globe]");
+	const handle = root.querySelector<HTMLElement>("[data-globe-handle]");
 	const label = root.querySelector<HTMLElement>("[data-tooltip]");
-	if (!stage || !canvas || !label) {
+	if (!stage || !canvas || !handle || !label) {
 		throw new Error("The tech stack orbit is missing required elements.");
 	}
 
+	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 	const lapMs = Number(canvas.dataset.lap) * 1000;
-	const spin = createOrbitSpin(stage, lapMs);
+	const spin = createOrbitSpin(stage, lapMs, reducedMotion);
 
 	await waitUntilNearby(root);
 	const drawGlobe = await loadOrbitGlobe(canvas, spin.angle);
@@ -23,9 +26,15 @@ export async function setUpOrbit(root: HTMLElement, boundaryId: string) {
 		onHide: spin.resume,
 	});
 
+	setUpDragging(handle, {
+		onStart: spin.startDrag,
+		onRotate: spin.drag,
+		onEnd: spin.endDrag,
+	});
+
 	animateWhileVisible(root, {
 		onFrame: (_now, elapsedMs) => {
-			tooltip.update();
+			tooltip.update(spin.canCatch());
 			spin.update(elapsedMs);
 			drawGlobe();
 			tooltip.place();
