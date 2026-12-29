@@ -6,7 +6,7 @@ The coolest part of the site is undoubtedly the [lanyard component](./src/compon
 
 ## Tech Stack
 
-The site is built with Astro primarily for its server-first approach. The site is performant to load and streams in interactive React components, such as the lanyard and background, asynchronously.
+The site is built with Astro primarily for its server-first approach. The site is performant to load and streams in interactive React components, such as the lanyard and game cases, asynchronously.
 
 - **[Astro](https://astro.build/)** - Static site generator
 - **[React](https://react.dev/)** - Interactive components
