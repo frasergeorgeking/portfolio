@@ -13,7 +13,7 @@ This is an Astro portfolio with React islands for interactive features. Use Astr
 
 ## React islands and 3D scenes
 
-- Match hydration to when the component is needed: the lanyard and dot-pattern background use `client:load`, while game cases use `client:visible`.
+- Match hydration to when the component is needed: the lanyard uses `client:load`, while game cases use `client:visible`.
 - When adding or changing 3D scene loading, follow `src/components/ui/loading/LazyScene.astro`, `sceneLifecycle.ts`, `useSceneReady.ts`, and `SceneErrorBoundary.tsx` in that directory. Match the canvas `boundaryId` to its wrapper's ID so loading and error states update the correct scene.
 - Call `useSceneReady(boundaryId)` inside the model that suspends while loading assets; it reports readiness after the loaded model's first render.
 

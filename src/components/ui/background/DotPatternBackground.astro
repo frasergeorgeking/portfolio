@@ -1,15 +1,47 @@
 ---
-import { DotPattern } from "./DotPattern";
+import { DOT_GRID } from "./dotGrid";
+
+const { spacing, radius } = DOT_GRID;
+// Keeps dots clear of tile edges, which would clip them.
+const offset = DOT_GRID.offset - spacing / 2;
 ---
 
 <div class="fixed inset-0 z-0 overflow-hidden">
-    <DotPattern
-        client:load
-        width={20}
-        height={20}
-        cx={1}
-        cy={1}
-        cr={1.1}
-        className="text-gray-600/50 [mask-image:radial-gradient(max(70vh,50vw)_circle_at_center,white,transparent)]"
-    />
+	<svg
+		aria-hidden="true"
+		class="dots pointer-events-none absolute inset-0 h-full w-full text-gray-600/50 [mask-image:radial-gradient(max(70vh,50vw)_circle_at_center,white,transparent)]"
+	>
+		<defs>
+			<pattern
+				id="dot-pattern"
+				x={offset}
+				y={offset}
+				width={spacing}
+				height={spacing}
+				patternUnits="userSpaceOnUse"
+			>
+				<circle cx={spacing / 2} cy={spacing / 2} r={radius} fill="currentColor"></circle>
+			</pattern>
+		</defs>
+		<rect width="100%" height="100%" fill="url(#dot-pattern)"></rect>
+	</svg>
 </div>
+
+<style>
+	.dots {
+		animation: appear 1.2s ease-out;
+	}
+
+	@keyframes appear {
+		from {
+			opacity: 0;
+			transform: scale(0.95);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dots {
+			animation: none;
+		}
+	}
+</style>
