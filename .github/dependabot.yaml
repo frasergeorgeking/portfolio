@@ -15,6 +15,13 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      npm-non-major-security:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
     commit-message:
       prefix: "chore"
@@ -31,7 +38,14 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+
+    groups:
+      all-github-actions:
+        patterns:
+          - "*"
+
     commit-message:
       prefix: "ci"
+
     labels:
       - "github-actions"
