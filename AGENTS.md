@@ -24,7 +24,7 @@ This is an Astro portfolio with React islands for interactive features. Use Astr
 
 ## Development and validation
 
-Use pnpm; its version is pinned in the `packageManager` field of `package.json`. CI uses Node.js 22.
+Use pnpm; its version is pinned in the `packageManager` field of `package.json`. CI uses Node.js 26 LTS, pinned in `.github/actions/setup/action.yml`.
 
 Run commands from the repository root:
 
